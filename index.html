@@ -79,6 +79,8 @@ nav a.dot::after{content:'';position:absolute;top:6px;right:calc(50% - 18px);wid
 .saved b{display:block;font-family:Outfit;font-size:22px}
 .ed{margin-top:6px;min-height:36px;font-size:14px;background:transparent}
 .edf[hidden]{display:none}.edf{display:flex;gap:6px;align-items:center;margin-top:6px}.edf input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:16px}.edf button{padding:0 10px}
+.hist h3{font:600 16px Figtree,sans-serif;margin:12px 0 6px}.hm{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:12px;padding:8px 8px 8px 12px;margin-bottom:6px}.hm b{font-family:Outfit;font-size:20px;color:var(--acc)}
+.hl{display:flex;flex-wrap:wrap;gap:6px}.hl span{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border-radius:20px;padding:0 0 0 12px;font-size:14px}.hl button{min-height:36px;width:36px;padding:0;border:0;background:transparent;color:var(--mute);font-size:18px}
 .vv{float:right;font-family:Outfit;font-size:18px;color:var(--acc);font-variant-numeric:tabular-nums}
 .scale{position:relative;height:30px;margin:-8px 11px 4px;font-size:12px;color:var(--mute)}.scale i{position:absolute;top:0;width:1px;height:7px;background:var(--mute);opacity:.6}.scale i.m{height:11px;opacity:1}.scale span{position:absolute;top:12px;transform:translateX(-50%)}
 </style>
@@ -107,6 +109,7 @@ nav a.dot::after{content:'';position:absolute;top:6px;right:calc(50% - 18px);wid
 <div><span class="mute" data-t="R"></span><b class="nw" id="svR">—</b><button class="ed" data-e="R" data-t="edit"></button><form class="edf" data-e="R" hidden><input type="number" inputmode="decimal" step="0.01" min="0.2" max="14" data-ta="R"><span class="mute">kHz</span><button>OK</button></form></div>
 </div>
 </div>
+<div class="card"><h2 data-t="histH"></h2><p class="mute" data-t="histP"></p><div id="hist"></div></div>
 <p class="warn" data-t="warnF"></p>
 </div></section>
 
@@ -121,7 +124,7 @@ nav a.dot::after{content:'';position:absolute;top:6px;right:calc(50% - 18px);wid
 <div class="fig"><svg id="spec" role="img" data-ta="specAria"></svg></div>
 <div class="card">
 <label class="l" data-t="source"></label><div class="seg" id="srcSeg"><button data-v="pink" data-t="pink"></button><button data-v="white" data-t="white"></button><button data-v="music" data-t="music"></button></div>
-<div id="musicBox" hidden><label class="l" for="musicFile" data-t="pickMusic"></label><input type="file" id="musicFile" accept="audio/*"><p class="mute" id="musicName"></p></div>
+<div id="musicBox" hidden><label class="l" for="musicFile" data-t="pickMusic"></label><input type="file" id="musicFile" accept="audio/*"><p class="mute" id="musicName"></p><p class="mute" data-t="musicNote"></p></div>
 <label class="l" data-t="width"></label><div class="seg" id="wSeg"><button data-v="0.5" data-t="oct05"></button><button data-v="1" data-t="oct1"></button></div>
 <label class="l" for="vol2"><span data-t="vol"></span></label><input type="range" class="vol" data-k="T" id="vol2" min="0" max="100">
 <button class="pri" id="thBtn" style="width:100%;margin-top:6px"></button>
@@ -198,7 +201,7 @@ dialog ul{padding-left:20px;margin:12px 0}dialog li{margin:0 0 8px}
 <script>
 {
 const I18N={
-en:{app:'Tinnitus',title:'Tinnitus — sounds & journal',nF:'Frequency',nS:'Session',nA:'Relax',nJ:'Journal',about:'About and safety',
+en:{histH:'Test history',histP:'Each saved frequency is noted here. Repeat the test on several days: the middle value is more reliable than a single try.',median:'Middle value',nTests:'{n} tests',use:'Use',none:'No test saved yet',delTest:'Delete this test',usedT:'{e}: {f} (middle value)',preparing:'Preparing the sound…',musicNote:'With your own music, the sound stops if you leave the app.',app:'Tinnitus',title:'Tinnitus — sounds & journal',nF:'Frequency',nS:'Session',nA:'Relax',nJ:'Journal',about:'About and safety',
 fH:'Find your tinnitus frequency',basic:'↺ Default test settings',basicSub:'1,000 Hz · left ear · pure tone · low volume',fNote:'Move the slider until it sounds like your tinnitus',semi:'½ tone',
 ear:'Ear',L:'Left',R:'Right',both:'Both',Ls:'L',Rs:'R',toneType:'Sound type',sine:'Pure tone',band:'Narrow noise',vol:'Volume',listen:'▶ Listen',stop:'■ Stop',
 octH:'Check the octave',octP:'It’s easy to confuse a sound with the one an octave higher or lower. Compare with both before saving.',octDn:'One octave lower',octUp:'One octave higher',
@@ -213,7 +216,7 @@ study:'Studies on listening to notched sound show mixed results. When there is a
 noFreq:'No frequency saved: the sound has no gap',pickFirst:'Pick a track first',
 aH:'Sounds to unwind and sleep',aP:'A soft background sound makes tinnitus less noticeable. Set it just below your tinnitus, without covering it completely.',
 rain:'Rain',waves:'Waves',stream:'Stream',fan:'Fan',timer:'Timer',off:'Off',ambNotch:'Also put a gap in this sound at my frequency',startA:'▶ Start',
-lockNote:'Your phone may stop the sound when the screen locks, especially on iPhone. Keep the screen on with brightness at minimum.',
+lockNote:'The sound should keep playing if you leave the app or lock the screen (except with your own music). Stop it from the lock-screen controls or here.',
 jH:'My journal',chartAria:'Last 30 days',kInt:'Loudness',kGene:'Distress',kMin:'Listening minutes',sleep:'Sleep',stress:'Stress',jDay:'Day',
 scaleNote:'0 = none at all · 10 = worst possible (for sleep: 10 = excellent night)',thatDay:'That day',note:'Note',notePh:'Anything notable today',
 saveDay:'Save the day',del:'Delete',confirm:'Confirm?',lastDays:'Recent days',saved:'Day saved',deleted:'Day deleted',
@@ -224,7 +227,7 @@ m1:'This app offers sounds and a journal to help you live with tinnitus. It is n
 m2:'See an ear, nose and throat doctor if your tinnitus is on one side only, pulses with your heartbeat, started suddenly, or comes with hearing loss or dizziness.',
 m3:'Always keep the volume low and comfortable. Stop if you feel discomfort or pain.',m4:'Your data stays on your phone. Nothing is collected or sent.',
 tags:{caf:'Coffee',alc:'Alcohol',loud:'Loud noise',night:'Bad night',stress:'Stress',sport:'Exercise',screens:'Late screens',head:'Headache'}},
-fr:{app:'Acouphène',title:'Acouphène — sons et journal',nF:'Fréquence',nS:'Séance',nA:'Détente',nJ:'Journal',about:'À propos et précautions',
+fr:{histH:'Historique des tests',histP:'Chaque fréquence enregistrée est notée ici. Refais le test sur plusieurs jours : la valeur du milieu est plus fiable qu’un seul essai.',median:'Valeur du milieu',nTests:'{n} essais',use:'Utiliser',none:'Aucun test enregistré',delTest:'Supprimer ce test',usedT:'{e} : {f} (valeur du milieu)',preparing:'Préparation du son…',musicNote:'Avec ta musique, le son s’arrête si tu quittes l’appli.',app:'Acouphène',title:'Acouphène — sons et journal',nF:'Fréquence',nS:'Séance',nA:'Détente',nJ:'Journal',about:'À propos et précautions',
 fH:'Trouver la fréquence de ton acouphène',basic:'↺ Réglages de base pour le test',basicSub:'1 000 Hz · oreille gauche · sifflement pur · volume bas',fNote:'Déplace le curseur jusqu’à entendre le même son',semi:'½ ton',
 ear:'Oreille',L:'Gauche',R:'Droite',both:'Les deux',Ls:'G',Rs:'D',toneType:'Type de son',sine:'Sifflement pur',band:'Souffle étroit',vol:'Volume',listen:'▶ Écouter',stop:'■ Arrêter',
 octH:'Vérifier l’octave',octP:'On confond souvent un son avec celui une octave plus haut ou plus bas. Compare avec ces deux-là avant d’enregistrer.',octDn:'Une octave plus bas',octUp:'Une octave plus haut',
@@ -239,7 +242,7 @@ study:'Les études sur l’écoute d’un son avec un creux (« notched sound »
 noFreq:'Pas de fréquence enregistrée : le son n’a pas de creux',pickFirst:'Choisis d’abord un morceau',
 aH:'Sons pour se poser et dormir',aP:'Un fond sonore doux rend l’acouphène moins présent. Règle-le juste en dessous du sifflement, sans le couvrir complètement.',
 rain:'Pluie',waves:'Vagues',stream:'Ruisseau',fan:'Ventilateur',timer:'Minuteur',off:'Non',ambNotch:'Faire aussi un creux dans ce son sur ma fréquence',startA:'▶ Lancer',
-lockNote:'Le téléphone peut couper le son quand l’écran se verrouille, surtout sur iPhone. Laisse l’écran allumé, luminosité au minimum.',
+lockNote:'Le son devrait continuer si tu quittes l’appli ou verrouilles l’écran (sauf avec ta musique). Arrête-le depuis les commandes de l’écran verrouillé ou ici.',
 jH:'Mon journal',chartAria:'Évolution sur 30 jours',kInt:'Intensité',kGene:'Gêne',kMin:'Minutes de son',sleep:'Sommeil',stress:'Stress',jDay:'Jour',
 scaleNote:'0 = rien du tout · 10 = le pire possible (pour le sommeil : 10 = excellente nuit)',thatDay:'Ce jour-là',note:'Note',notePh:'Ce qui t’a marqué aujourd’hui',
 saveDay:'Enregistrer la journée',del:'Supprimer',confirm:'Confirmer ?',lastDays:'Derniers jours',saved:'Journée enregistrée',deleted:'Journée supprimée',
@@ -250,7 +253,7 @@ m1:'Cette appli propose des sons et un journal pour t’aider à vivre avec ton 
 m2:'Consulte un médecin ORL si ton acouphène est d’un seul côté, bat au rythme du cœur, est apparu brusquement, ou s’accompagne d’une baisse d’audition ou de vertiges.',
 m3:'Garde toujours un volume bas et confortable. Arrête si tu ressens une gêne ou une douleur.',m4:'Tes données restent sur ton téléphone. Rien n’est collecté ni envoyé.',
 tags:{caf:'Café',alc:'Alcool',loud:'Bruit fort',night:'Mauvaise nuit',stress:'Stress',sport:'Sport',screens:'Écrans tard',head:'Mal de tête'}},
-es:{app:'Acúfenos',title:'Acúfenos — sonidos y diario',nF:'Frecuencia',nS:'Sesión',nA:'Relax',nJ:'Diario',about:'Información y precauciones',
+es:{histH:'Historial de pruebas',histP:'Cada frecuencia guardada se anota aquí. Repite la prueba varios días: el valor central es más fiable que un solo intento.',median:'Valor central',nTests:'{n} pruebas',use:'Usar',none:'Aún no hay pruebas',delTest:'Eliminar esta prueba',usedT:'{e}: {f} (valor central)',preparing:'Preparando el sonido…',musicNote:'Con tu música, el sonido se detiene si sales de la app.',app:'Acúfenos',title:'Acúfenos — sonidos y diario',nF:'Frecuencia',nS:'Sesión',nA:'Relax',nJ:'Diario',about:'Información y precauciones',
 fH:'Encuentra la frecuencia de tu acúfeno',basic:'↺ Ajustes básicos para la prueba',basicSub:'1000 Hz · oído izquierdo · tono puro · volumen bajo',fNote:'Mueve el control hasta oír el mismo sonido',semi:'½ tono',
 ear:'Oído',L:'Izquierdo',R:'Derecho',both:'Ambos',Ls:'I',Rs:'D',toneType:'Tipo de sonido',sine:'Tono puro',band:'Ruido estrecho',vol:'Volumen',listen:'▶ Escuchar',stop:'■ Detener',
 octH:'Comprobar la octava',octP:'Es fácil confundir un sonido con el que está una octava más alta o más baja. Compara con ambos antes de guardar.',octDn:'Una octava más baja',octUp:'Una octava más alta',
@@ -265,7 +268,7 @@ study:'Los estudios sobre escuchar sonido con un hueco («notched sound») dan r
 noFreq:'Ninguna frecuencia guardada: el sonido no tiene hueco',pickFirst:'Elige primero una canción',
 aH:'Sonidos para relajarse y dormir',aP:'Un sonido de fondo suave hace que el acúfeno se note menos. Ajústalo justo por debajo del pitido, sin taparlo del todo.',
 rain:'Lluvia',waves:'Olas',stream:'Arroyo',fan:'Ventilador',timer:'Temporizador',off:'No',ambNotch:'Hacer también un hueco en este sonido en mi frecuencia',startA:'▶ Iniciar',
-lockNote:'El teléfono puede cortar el sonido al bloquearse la pantalla, sobre todo en iPhone. Deja la pantalla encendida con el brillo al mínimo.',
+lockNote:'El sonido debería seguir si sales de la app o bloqueas la pantalla (salvo con tu música). Detenlo desde los controles de la pantalla bloqueada o aquí.',
 jH:'Mi diario',chartAria:'Últimos 30 días',kInt:'Intensidad',kGene:'Molestia',kMin:'Minutos de sonido',sleep:'Sueño',stress:'Estrés',jDay:'Día',
 scaleNote:'0 = nada · 10 = lo peor posible (para el sueño: 10 = noche excelente)',thatDay:'Ese día',note:'Nota',notePh:'Lo que destacó hoy',
 saveDay:'Guardar el día',del:'Eliminar',confirm:'¿Confirmar?',lastDays:'Últimos días',saved:'Día guardado',deleted:'Día eliminado',
@@ -276,7 +279,7 @@ m1:'Esta app ofrece sonidos y un diario para ayudarte a convivir con el acúfeno
 m2:'Consulta a un otorrinolaringólogo si el acúfeno está en un solo lado, late al ritmo del corazón, apareció de repente o viene con pérdida de audición o mareos.',
 m3:'Mantén siempre un volumen bajo y cómodo. Para si sientes molestia o dolor.',m4:'Tus datos se quedan en tu teléfono. No se recoge ni se envía nada.',
 tags:{caf:'Café',alc:'Alcohol',loud:'Ruido fuerte',night:'Mala noche',stress:'Estrés',sport:'Deporte',screens:'Pantallas tarde',head:'Dolor de cabeza'}},
-it:{app:'Acufene',title:'Acufene — suoni e diario',nF:'Frequenza',nS:'Sessione',nA:'Relax',nJ:'Diario',about:'Info e precauzioni',
+it:{histH:'Storico dei test',histP:'Ogni frequenza salvata viene annotata qui. Ripeti il test in giorni diversi: il valore centrale è più affidabile di un solo tentativo.',median:'Valore centrale',nTests:'{n} test',use:'Usa',none:'Nessun test salvato',delTest:'Elimina questo test',usedT:'{e}: {f} (valore centrale)',preparing:'Preparazione del suono…',musicNote:'Con la tua musica, il suono si ferma se esci dall’app.',app:'Acufene',title:'Acufene — suoni e diario',nF:'Frequenza',nS:'Sessione',nA:'Relax',nJ:'Diario',about:'Info e precauzioni',
 fH:'Trova la frequenza del tuo acufene',basic:'↺ Impostazioni di base per il test',basicSub:'1000 Hz · orecchio sinistro · tono puro · volume basso',fNote:'Sposta il cursore finché senti lo stesso suono',semi:'½ tono',
 ear:'Orecchio',L:'Sinistro',R:'Destro',both:'Entrambi',Ls:'S',Rs:'D',toneType:'Tipo di suono',sine:'Tono puro',band:'Rumore stretto',vol:'Volume',listen:'▶ Ascolta',stop:'■ Ferma',
 octH:'Verifica l’ottava',octP:'È facile confondere un suono con quello un’ottava più alta o più bassa. Confronta con entrambi prima di salvare.',octDn:'Un’ottava più bassa',octUp:'Un’ottava più alta',
@@ -291,7 +294,7 @@ study:'Gli studi sull’ascolto di suono con un vuoto («notched sound») danno 
 noFreq:'Nessuna frequenza salvata: il suono non ha vuoto',pickFirst:'Scegli prima un brano',
 aH:'Suoni per rilassarsi e dormire',aP:'Un suono di fondo leggero rende l’acufene meno presente. Regolalo appena sotto il fischio, senza coprirlo del tutto.',
 rain:'Pioggia',waves:'Onde',stream:'Ruscello',fan:'Ventilatore',timer:'Timer',off:'No',ambNotch:'Fai un vuoto anche in questo suono sulla mia frequenza',startA:'▶ Avvia',
-lockNote:'Il telefono può interrompere il suono quando lo schermo si blocca, soprattutto su iPhone. Lascia lo schermo acceso con la luminosità al minimo.',
+lockNote:'Il suono dovrebbe continuare se esci dall’app o blocchi lo schermo (tranne con la tua musica). Fermalo dai comandi della schermata di blocco o da qui.',
 jH:'Il mio diario',chartAria:'Ultimi 30 giorni',kInt:'Intensità',kGene:'Fastidio',kMin:'Minuti di ascolto',sleep:'Sonno',stress:'Stress',jDay:'Giorno',
 scaleNote:'0 = per niente · 10 = il peggio possibile (per il sonno: 10 = notte ottima)',thatDay:'Quel giorno',note:'Nota',notePh:'Cosa ti ha colpito oggi',
 saveDay:'Salva la giornata',del:'Elimina',confirm:'Confermi?',lastDays:'Ultimi giorni',saved:'Giornata salvata',deleted:'Giornata eliminata',
@@ -361,7 +364,7 @@ let AC,master,cur=null;
 function ac(){
   if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=10;master=AC.createGain();master.gain.value=0;master.connect(comp);comp.connect(AC.destination)}
   if(AC.state==='suspended')AC.resume();return AC}
-function setVol(k){if(!master||!cur||KM[cur.kind]!==k)return;master.gain.setTargetAtTime(Math.pow(S.vols[k]/100,2)*.45,AC.currentTime,.05)}
+function setVol(k){if(!cur||KM[cur.kind]!==k)return;if(cur.el){const c=cur;clearTimeout(reT);reT=setTimeout(()=>{if(cur===c)loadBg(c)},500);return}if(!master)return;master.gain.setTargetAtTime(Math.pow(S.vols[k]/100,2)*.45,AC.currentTime,.05)}
 const bufs={},XFt=.6;/* fondu de boucle : 0,6 s à puissance constante */
 function noise(type){
   if(bufs[type])return bufs[type];
@@ -385,15 +388,47 @@ function notchAll(node,w){
   const sp=AC.createChannelSplitter(2),mg=AC.createChannelMerger(2);st.connect(sp);
   const ear=(i,f)=>{const g=AC.createGain();g.channelCount=1;g.channelCountMode='explicit';sp.connect(g,i);notch(g,f,w).connect(mg,0,i)};
   ear(0,fL);ear(1,fR);return mg}
-function stopCur(fade=.15){if(!cur)return;const c=cur;cur=null;clearTimeout(c.tm);clearInterval(c.iv);
-  c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,fade);
-  setTimeout(()=>{try{c.srcs.forEach(s=>s.stop?s.stop():s.pause())}catch(e){}c.g.disconnect()},fade*6000);
+function stopCur(fade=.15){if(!cur)return;const c=cur;cur=null;clearTimeout(c.tm);clearInterval(c.iv);clearTimeout(reT);
+  if(c.el){c.el.pause();try{navigator.mediaSession.playbackState='none'}catch(e){}}
+  else{c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,fade);
+  setTimeout(()=>{try{c.srcs.forEach(s=>s.stop?s.stop():s.pause())}catch(e){}c.g.disconnect()},fade*6000)}
   if(c.log)commit(c,true);c.done&&c.done()}
 function commit(c,end){const m=end?Math.round((Date.now()-c.t0)/60000):Math.floor((Date.now()-c.t0)/60000);if(m<1)return;c.t0+=m*60000;const d=day(),e={...(J[d]||{})};e.minutes=(e.minutes||0)+m;J[d]=e;saveJ(d);renderJournal();paintGoal()}
 function start(node,srcs,o){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(Math.pow(S.vols[KM[o.kind]]/100,2)*.45,AC.currentTime);
   const g=AC.createGain();g.gain.value=0;g.gain.setTargetAtTime(o.level||1,AC.currentTime,o.attack||.4);node.connect(g);g.connect(master);
   srcs.forEach(s=>s.start?s.start(0,s.loopStart||0):s.play());cur={g,srcs,t0:Date.now(),...o};return cur}
 
+/* ---------- lecture en arrière-plan : le son est pré-calculé en boucle de 45 s et joué par un lecteur audio,
+   ce que les téléphones laissent continuer quand on quitte l'appli ou verrouille l'écran ---------- */
+const BG=new Audio();BG.loop=true;BG.preload='auto';BG.setAttribute('playsinline','');
+function wav(chs,sr){const n=chs[0].length,nc=chs.length,v=new DataView(new ArrayBuffer(44+n*nc*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*nc*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,nc,true);v.setUint32(24,sr,true);v.setUint32(28,sr*nc*2,true);v.setUint16(32,nc*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*nc*2,true);
+  let o=44;for(let i=0;i<n;i++)for(let c=0;c<nc;c++){const x=Math.max(-1,Math.min(1,chs[c][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
+  return URL.createObjectURL(new Blob([v],{type:'audio/wav'}))}
+const SILENT=wav([new Float32Array(2205)],22050);
+async function renderLoop(build,k){
+  const sr=44100,N=sr*45,xf=sr,real=AC,off=new OfflineAudioContext(2,N+xf,sr);let r;
+  AC=off;try{r=build()}finally{AC=real}
+  const g=off.createGain(),comp=off.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=10;
+  g.gain.value=Math.pow(S.vols[k]/100,2)*.45*(r.level||1);r.node.connect(g);g.connect(comp);comp.connect(off.destination);
+  r.srcs.forEach(x=>x.start(0,x.loopStart||0));
+  const b=await off.startRendering(),chs=[0,1].map(c=>{const d=b.getChannelData(c),o=d.slice(0,N);for(let i=0;i<xf;i++){const a=i/xf*Math.PI/2;o[i]=d[i]*Math.sin(a)+d[N+i]*Math.cos(a)}return o});
+  return wav(chs,sr)}
+let bgUrl=null;
+function playBg(kind,build,title,done,btn,stopLabel){
+  BG.src=SILENT;BG.play().catch(()=>{});            /* débloque le lecteur pendant le toucher */
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const c={kind,el:BG,t0:Date.now(),done,build,btn,stopLabel,title};cur=c;
+  $(btn).textContent=T('preparing');loadBg(c);return c}
+async function loadBg(c){
+  let url;try{url=await renderLoop(c.build,KM[c.kind])}catch(e){if(cur===c){toast('⚠ '+e);stopCur()}return}
+  if(cur!==c){URL.revokeObjectURL(url);return}
+  const old=bgUrl;bgUrl=url;BG.src=url;BG.loop=true;try{await BG.play()}catch(e){}if(old)URL.revokeObjectURL(old);
+  if(cur===c)$(c.btn).textContent=c.stopLabel;
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:c.title,artist:T('app'),artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.setActionHandler('pause',()=>stopCur());navigator.mediaSession.setActionHandler('stop',()=>stopCur());
+    navigator.mediaSession.setActionHandler('play',()=>{if(!cur)(c.kind==='th'?playTh:playAmb)()})}catch(e){}}}
+let reT;
 /* ---------- fréquence ---------- */
 function seg(id,key,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;saveS();paintSeg();cb&&cb()})}
 function paintSeg(){[['#earSeg','ear'],['#toneSeg','tone'],['#srcSeg','src'],['#wSeg','width'],['#tmSeg','timer']].forEach(([id,k])=>$$(id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[k]))))}
@@ -414,13 +449,23 @@ $('#toneBtn').addEventListener('click',playTone);
 $('#basic').addEventListener('click',()=>{if(cur&&cur.kind==='tone')stopCur();Object.assign(S,{cur:1000,ear:'L',tone:'sine'});S.vols.F=10;paintVol();paintSeg();renderFreq();saveS();toast(T('basicT'))});
 seg('#earSeg','ear',()=>{if(cur&&cur.kind==='tone'){stopCur();playTone()}});
 seg('#toneSeg','tone',()=>{if(cur&&cur.kind==='tone'){stopCur();playTone()}});
-const saveEar=k=>{S['freq'+k]=Math.round(S.cur);saveS();renderFreq();drawSpec();toast(T(k)+' : '+fmt(S['freq'+k]))};
+const logTest=(k,f)=>{S.hist=(S.hist||[]).concat({d:day(),e:k,f}).slice(-80);renderHist()};
+const saveEar=k=>{S['freq'+k]=Math.round(S.cur);logTest(k,S['freq'+k]);saveS();renderFreq();drawSpec();toast(T(k)+' : '+fmt(S['freq'+k]))};
 $('#saveL').addEventListener('click',()=>saveEar('L'));$('#saveR').addEventListener('click',()=>saveEar('R'));
 $$('.ed').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.e,f=$(`.edf[data-e="${k}"]`),v=S['freq'+k]||S.cur;b.hidden=true;f.hidden=false;f.querySelector('input').value=(v/1000).toFixed(2);f.querySelector('input').focus()}));
 $$('.edf').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const k=f.dataset.e,v=parseFloat(String(f.querySelector('input').value).replace(',','.'));
   if(!(v>=.2&&v<=14)){toast(T('range'));return}
-  S['freq'+k]=Math.round(v*1000);saveS();f.hidden=true;$(`.ed[data-e="${k}"]`).hidden=false;renderFreq();drawSpec();toast(T(k)+' : '+fmt(S['freq'+k]))}));
-function renderFreq(){$('#svL').textContent=S.freqL?fmt(S.freqL):'—';$('#svR').textContent=S.freqR?fmt(S.freqR):'—';$('#fRead').textContent=fmt(S.cur);$('#fSlide').value=f2v(S.cur)}
+  S['freq'+k]=Math.round(v*1000);logTest(k,S['freq'+k]);saveS();f.hidden=true;$(`.ed[data-e="${k}"]`).hidden=false;renderFreq();drawSpec();toast(T(k)+' : '+fmt(S['freq'+k]))}));
+const med=a=>{const v=[...a].sort((x,y)=>x-y),n=v.length;return n%2?v[(n-1)/2]:Math.round(Math.sqrt(v[n/2-1]*v[n/2]))};
+function renderHist(){const H=S.hist||[],loc=LOC[S.lang];
+  $('#hist').innerHTML='<div class="hist">'+['L','R'].map(k=>{const it=H.map((h,i)=>({...h,i})).filter(h=>h.e===k);
+    const m=it.length>=2?med(it.map(h=>h.f)):null;
+    return `<h3>${esc(T(k))}</h3>`+(it.length?(m?`<div class="hm"><span><span class="mute">${esc(T('median'))} · ${esc(T('nTests',{n:it.length}))}</span><br><b class="nw">${esc(fmt(m))}</b></span><button data-use="${k}" data-f="${m}">${esc(T('use'))}</button></div>`:'')+
+      `<div class="hl">${it.slice().reverse().map(h=>`<span class="nw">${esc(new Date(h.d+'T12:00').toLocaleDateString(loc,{day:'numeric',month:'short'}))} · ${esc(fmt(h.f))}<button data-del="${h.i}" aria-label="${esc(T('delTest'))}">×</button></span>`).join('')}</div>`:`<p class="mute" style="margin:0">${esc(T('none'))}</p>`)}).join('')+'</div>'}
+$('#hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.use){const k=b.dataset.use;S['freq'+k]=+b.dataset.f;saveS();renderFreq();drawSpec();toast(T('usedT',{e:T(k),f:fmt(S['freq'+k])}))}
+  else if(b.dataset.del!=null){S.hist.splice(+b.dataset.del,1);saveS();renderHist()}});
+function renderFreq(){renderHist();$('#svL').textContent=S.freqL?fmt(S.freqL):'—';$('#svR').textContent=S.freqR?fmt(S.freqR):'—';$('#fRead').textContent=fmt(S.cur);$('#fSlide').value=f2v(S.cur)}
 
 /* ---------- volume : un réglage mémorisé par onglet ---------- */
 $$('.vol').forEach(v=>{
@@ -448,15 +493,17 @@ const aud=new Audio();let mediaNode=null;
 seg('#srcSeg','src',()=>{$('#musicBox').hidden=S.src!=='music';if(cur&&cur.kind==='th'){stopCur();playTh()}});
 seg('#wSeg','width',()=>{drawSpec();if(cur&&cur.kind==='th'){stopCur();playTh()}});
 $('#musicFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(aud.src)URL.revokeObjectURL(aud.src);aud.src=URL.createObjectURL(f);aud.loop=true;$('#musicName').textContent=f.name});
+function buildTh(input){return{node:notchAll(input,S.width),level:.9}}
 function playTh(){
   if(cur&&cur.kind==='th'){stopCur(.6);return}
-  ac();stopCur();let src,input;
-  if(S.src==='music'){if(!aud.src){toast(T('pickFirst'));return}if(!mediaNode)mediaNode=AC.createMediaElementSource(aud);src=aud;input=AC.createGain();mediaNode.disconnect();mediaNode.connect(input)}
-  else{src=loopSrc(S.src);input=src}
-  if(!S.freqL&&!S.freqR)toast(T('noFreq'));
-  const c=start(notchAll(input,S.width),[src],{kind:'th',log:true,level:S.src==='music'?1:.9,done:()=>{$('#thBtn').textContent=T('startS');$('#thTime').textContent='';paintGoal()}});
-  const t1=Date.now();c.iv=setInterval(()=>{const s=Math.floor((Date.now()-t1)/1000);$('#thTime').textContent=T('running',{m:Math.floor(s/60),s:String(s%60).padStart(2,'0')});if(Date.now()-c.t0>=300000)commit(c);paintGoal()},1000);
-  $('#thBtn').textContent=T('stopS')}
+  stopCur();if(!S.freqL&&!S.freqR)toast(T('noFreq'));
+  const done=()=>{$('#thBtn').textContent=T('startS');$('#thTime').textContent='';paintGoal()};
+  let c;
+  if(S.src==='music'){if(!aud.src){toast(T('pickFirst'));return}ac();if(!mediaNode)mediaNode=AC.createMediaElementSource(aud);const input=AC.createGain();mediaNode.disconnect();mediaNode.connect(input);
+    c=start(notchAll(input,S.width),[aud],{kind:'th',log:true,level:1,done})}
+  else c=playBg('th',()=>{const src=loopSrc(S.src);return{...buildTh(src),srcs:[src]}},T('sH'),done,'#thBtn',T('stopS'));
+  const t1=Date.now();c.log=true;c.iv=setInterval(()=>{const s=Math.floor((Date.now()-t1)/1000);$('#thTime').textContent=T('running',{m:Math.floor(s/60),s:String(s%60).padStart(2,'0')});if(Date.now()-c.t0>=300000)commit(c);paintGoal()},1000);
+  if(S.src==='music')$('#thBtn').textContent=T('stopS')}
 $('#thBtn').addEventListener('click',playTh);
 const GOAL=60;
 function paintGoal(){const d=day(),live=cur&&cur.kind==='th'?Math.floor((Date.now()-cur.t0)/60000):0,m=((J[d]||{}).minutes||0)+live;
@@ -478,21 +525,23 @@ $('#ambGrid').addEventListener('click',e=>{const b=e.target.closest('button');if
 function paintAmb(){$$('#ambGrid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.amb));$('#ambNotch').checked=S.ambNotch}
 seg('#tmSeg','timer');
 $('#ambNotch').addEventListener('change',e=>{S.ambNotch=e.target.checked;saveS();if(cur&&cur.kind==='amb'){stopCur(.3);playAmb()}});
-function playAmb(){
-  if(cur&&cur.kind==='amb'){stopCur(.8);return}
-  ac();stopCur();const srcs=[],out=AC.createGain();
+function ambGraph(){
+  const srcs=[],out=AC.createGain();
   const add=(type,chain,lv)=>{const s=loopSrc(type),g=AC.createGain();g.gain.value=lv;let n=s;chain.forEach(x=>{n.connect(x);n=x});n.connect(g);g.connect(out);srcs.push(s);return g};
   const lfo=(g,hz,depth)=>{const o=AC.createOscillator(),d=AC.createGain();o.frequency.value=hz;d.gain.value=depth;o.connect(d);d.connect(g.gain);srcs.push(o)};
-  if(S.amb==='rain'){add('pink',[filt('highpass',350,.7),filt('peaking',3500,1,5)],1);lfo(add('white',[filt('bandpass',6000,.6)],.12),3.3,.06)}
-  else if(S.amb==='waves'){const g=add('brown',[filt('lowpass',900,.7)],.75);lfo(g,.09,.55);const h=add('pink',[filt('bandpass',2200,.5)],.18);lfo(h,.09,.16)}
+  if(S.amb==='rain'){add('pink',[filt('highpass',350,.7),filt('peaking',3500,1,5)],1);lfo(add('white',[filt('bandpass',6000,.6)],.12),3.33,.06)}
+  else if(S.amb==='waves'){const g=add('brown',[filt('lowpass',900,.7)],.75);lfo(g,1/9,.55);const h=add('pink',[filt('bandpass',2200,.5)],.18);lfo(h,1/9,.16)}
   else if(S.amb==='stream'){const g=add('white',[filt('bandpass',1600,.6),filt('lowpass',5000,.7)],.55);lfo(g,.7,.12);add('brown',[],.25)}
   else if(S.amb==='fan')add('brown',[filt('lowpass',700,.7),filt('peaking',180,2,4)],1.1);
   else add(S.amb,[],1);
-  const c=start(S.ambNotch?notchAll(out,S.width):out,srcs,{kind:'amb',attack:1.2,done:()=>{$('#ambBtn').textContent=T('startA');$('#ambCount').hidden=true}});
+  return{node:S.ambNotch?notchAll(out,S.width):out,srcs,level:1}}
+function playAmb(){
+  if(cur&&cur.kind==='amb'){stopCur(.8);return}
+  stopCur();
+  const c=playBg('amb',ambGraph,T(S.amb),()=>{$('#ambBtn').textContent=T('startA');$('#ambCount').hidden=true},'#ambBtn',T('stop'));
   if(S.timer){const end=Date.now()+S.timer*60000;$('#ambCount').hidden=false;
-    const tick=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('#ambCount').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();
-    c.iv=setInterval(tick,1000);c.tm=setTimeout(()=>{if(cur===c)stopCur(6)},S.timer*60000)}
-  $('#ambBtn').textContent=T('stop')}
+    const tick=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('#ambCount').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0&&cur===c)stopCur()};tick();
+    c.iv=setInterval(tick,1000);c.tm=setTimeout(()=>{if(cur===c)stopCur()},S.timer*60000)}}
 $('#ambBtn').addEventListener('click',playAmb);
 
 /* ---------- journal ---------- */
