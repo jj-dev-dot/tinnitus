@@ -362,18 +362,18 @@ function ac(){
   if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=10;master=AC.createGain();master.gain.value=0;master.connect(comp);comp.connect(AC.destination)}
   if(AC.state==='suspended')AC.resume();return AC}
 function setVol(k){if(!master||!cur||KM[cur.kind]!==k)return;master.gain.setTargetAtTime(Math.pow(S.vols[k]/100,2)*.45,AC.currentTime,.05)}
-const bufs={},XF=4096;
+const bufs={},XFt=.6;/* fondu de boucle : 0,6 s à puissance constante */
 function noise(type){
   if(bufs[type])return bufs[type];
-  const sr=AC.sampleRate,n=sr*8,b=AC.createBuffer(2,n,sr);
+  const sr=AC.sampleRate,n=sr*20,XF=Math.round(sr*XFt),b=AC.createBuffer(2,n,sr);
   for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,br=0;
     for(let i=0;i<n;i++){const w=Math.random()*2-1;
       if(type==='white')d[i]=w*.35;
       else if(type==='pink'){b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.1;b6=w*.115926}
       else{br=(br+.02*w)/1.02;d[i]=br*3}}
-    for(let i=0;i<XF;i++){const k=i/XF;d[n-XF+i]=d[n-XF+i]*(1-k)+d[i]*k}}
+    for(let i=0;i<XF;i++){const k=i/XF*Math.PI/2;d[n-XF+i]=d[n-XF+i]*Math.cos(k)+d[i]*Math.sin(k)}}
   return bufs[type]=b}
-function loopSrc(type){const s=AC.createBufferSource();s.buffer=noise(type);s.loop=true;s.loopStart=XF/AC.sampleRate;s.loopEnd=s.buffer.duration;return s}
+function loopSrc(type){const s=AC.createBufferSource();s.buffer=noise(type);s.loop=true;s.loopStart=Math.round(AC.sampleRate*XFt)/AC.sampleRate;s.loopEnd=s.buffer.duration;return s}
 function filt(type,f,q,g){const x=AC.createBiquadFilter();x.type=type;x.frequency.value=f;if(q!=null)x.Q.value=q;if(g!=null)x.gain.value=g;return x}
 function notch(input,f,w){const out=AC.createGain(),lo=f/Math.pow(2,w/2),hi=f*Math.pow(2,w/2);let a=input,b=input;
   for(let i=0;i<4;i++){const x=filt('lowpass',lo,.707);a.connect(x);a=x;const y=filt('highpass',hi,.707);b.connect(y);b=y}
