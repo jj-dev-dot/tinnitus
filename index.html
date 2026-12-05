@@ -365,7 +365,7 @@ let AC,master,cur=null;
 function ac(){
   if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=10;master=AC.createGain();master.gain.value=0;master.connect(comp);comp.connect(AC.destination)}
   if(AC.state==='suspended')AC.resume();return AC}
-function setVol(k){if(!cur||KM[cur.kind]!==k)return;if(cur.el){const c=cur;clearTimeout(reT);reT=setTimeout(()=>{if(cur===c)loadBg(c,180)},600)}if(!master)return;master.gain.setTargetAtTime(Math.pow(S.vols[k]/100,2)*.45,AC.currentTime,.05)}
+function setVol(k){if(!cur||KM[cur.kind]!==k)return;if(cur.el){const c=cur;liveAgain(c);clearTimeout(reT);reT=setTimeout(()=>{if(cur===c)loadBg(c,30).then(()=>{if(cur===c&&!c.pending)loadBg(c,180)})},700)}if(!master)return;master.gain.setTargetAtTime(Math.pow(S.vols[k]/100,2)*.45,AC.currentTime,.05)}
 const bufs={},XFt=.6;/* fondu de boucle : 0,6 s à puissance constante */
 function noise(type){
   if(bufs[type])return bufs[type];
@@ -426,10 +426,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur&&cur.
 /* un autre son (vidéo, musique, appel) a pris la main : on arrête la séance pour que le compteur de minutes s'arrête aussi */
 BG.addEventListener('pause',()=>{const c=cur;if(!c||c.el!==BG||!c.ready||c.swapping||c.webOff!==true)return;
   stopCur();const e=$(c.kind==='th'?'#bgTh':'#bgAmb');e.hidden=false;e.classList.remove('ok');e.textContent=T('interrupted')});
+/* pendant un réglage du volume, on repasse sur le son en direct pour que le changement s'entende tout de suite */
+function liveAgain(c){if(!c.webOff)return;c.webOff=false;c.ready=false;c.tok=(c.tok||0)+1;
+  ac();const r=c.build(),g=AC.createGain();g.gain.value=r.level||1;r.node.connect(g);g.connect(master);
+  master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(Math.pow(S.vols[KM[c.kind]]/100,2)*.45,AC.currentTime);
+  r.srcs.forEach(x=>x.start(0,x.loopStart||0));c.g=g;c.srcs=r.srcs;BG.pause();bgState(c,0)}
 function bgState(c,on){const e=$(c.kind==='th'?'#bgTh':'#bgAmb');e.hidden=on===null;e.textContent=on?T('bgReady'):T('bgWait');e.classList.toggle('ok',!!on)}
-async function loadBg(c,secs){
+async function loadBg(c,secs){const tok=c.tok=(c.tok||0)+1;
   let url;try{url=await renderLoop(c.build,KM[c.kind],secs)}catch(e){if(cur===c){toast('⚠ '+e);stopCur()}return}
-  if(cur!==c){URL.revokeObjectURL(url);return}
+  if(cur!==c||tok!==c.tok){URL.revokeObjectURL(url);return}
   /* appli en arrière-plan : l'iPhone refuserait de relancer le lecteur, on garde la piste en cours et on change au retour */
   if(document.hidden&&c.ready){if(c.pending)URL.revokeObjectURL(c.pending);c.pending=url;return}
   swapBg(c,url)}
