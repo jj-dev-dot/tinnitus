@@ -422,10 +422,15 @@ function playBg(kind,build,title,done,btn,stopLabel){
   /* le son démarre en direct, puis la boucle pré-calculée (lue par le lecteur audio, que l'iPhone laisse jouer en arrière-plan) prend le relais dès qu'elle est prête */
   ac();const r=build(),c=start(r.node,r.srcs,{kind,level:r.level,el:BG,done,build,btn,stopLabel,title});
   $(btn).textContent=stopLabel;bgState(c,0);loadBg(c,30).then(()=>{if(cur===c)loadBg(c,180)});return c}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur&&cur.pending)swapBg(cur,cur.pending)});
 function bgState(c,on){const e=$(c.kind==='th'?'#bgTh':'#bgAmb');e.hidden=on===null;e.textContent=on?T('bgReady'):T('bgWait');e.classList.toggle('ok',!!on)}
 async function loadBg(c,secs){
   let url;try{url=await renderLoop(c.build,KM[c.kind],secs)}catch(e){if(cur===c){toast('⚠ '+e);stopCur()}return}
   if(cur!==c){URL.revokeObjectURL(url);return}
+  /* appli en arrière-plan : l'iPhone refuserait de relancer le lecteur, on garde la piste en cours et on change au retour */
+  if(document.hidden&&c.ready){if(c.pending)URL.revokeObjectURL(c.pending);c.pending=url;return}
+  swapBg(c,url)}
+async function swapBg(c,url){c.pending=null;
   const old=bgUrl;bgUrl=url;BG.muted=false;BG.src=url;BG.loop=true;let ok=true;try{await BG.play()}catch(e){ok=false}if(old)URL.revokeObjectURL(old);c.ready=true;
   if(ok&&c.g&&!c.webOff){c.webOff=true;c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,.25);
     /* on libère complètement le son en direct : sinon l'iPhone coupe aussi le lecteur en arrière-plan */
