@@ -1,5 +1,5 @@
 // Keeps the app available offline.
-const V = 'tinnitus-v7';
+const V = 'tinnitus-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/outfit-latin-500-normal.woff2', './fonts/outfit-latin-700-normal.woff2', './fonts/figtree-latin-400-normal.woff2', './fonts/figtree-latin-600-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
