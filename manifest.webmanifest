@@ -1,7 +1,7 @@
 {
-  "name": "Apaiser mon acouphène",
-  "short_name": "Acouphène",
-  "lang": "fr",
+  "name": "Tinnitus — sounds & journal",
+  "short_name": "Tinnitus",
+  "description": "Find your tinnitus frequency, notched sound sessions, relaxing sounds and a daily journal. Works offline; no data collected.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
