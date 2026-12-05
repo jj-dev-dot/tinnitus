@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16121f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Acouphène">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Apaiser mon acouphène</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clinique et doux — un outil de chevet, pas un gadget.
+   IDEA: un égaliseur / audiogramme : le spectre du son avec un creux là où siffle l'oreille.
+   PICTURE: la courbe de spectre avec l'encoche corail, et le grand cadran de fréquence.
+   COLOUR and TYPE: encre prune, blanc, corail pour l'acouphène, lilas en appui ; Outfit + Figtree.
+   LAYOUT: appli mobile, une vue par onglet, barre d'onglets en bas, une colonne. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121f);--ink:light-dark(#1b1626,#f1ecf7);--mute:light-dark(#6a6377,#a9a1b8);--card:light-dark(#f4f1f8,#211b2e);--line:light-dark(#e2dcea,#342b45);--acc:light-dark(#e0412f,#ff7a68);--sup:light-dark(#6b57d6,#a796ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+h1,h2,.big{font-family:Outfit,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,7vw,40px)}h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}.nw{white-space:nowrap}
+.wrap{max-width:640px;margin:0 auto;padding:20px max(4vw,16px)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--card);border-radius:14px;padding:4px}
+.seg button{border:0;background:transparent;font-size:15px;padding:0 6px}.seg button[aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:0 1px 3px #0003}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:14px 0}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+select,textarea,input[type=date]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+label.l{display:block;font-weight:600;margin:10px 0 0}
+.fig{position:relative;min-height:200px}
+.impl{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;text-align:center}
+.goal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.bar{height:12px;border-radius:6px;background:var(--bg);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.remind[hidden]{display:none}.remind{display:block;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--sup);color:#fff;text-decoration:none;font-weight:600}
+nav a{position:relative}nav a.dot::after{content:'';position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.vv{float:right;font-family:Outfit;font-size:18px;color:var(--acc);font-variant-numeric:tabular-nums}
+.scale{position:relative;height:30px;margin:-8px 11px 4px;font-size:12px;color:var(--mute)}.scale i{position:absolute;top:0;width:1px;height:7px;background:var(--mute);opacity:.6}.scale i.m{height:11px;opacity:1}.scale span{position:absolute;top:12px;transform:translateX(-50%)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.view{display:none}.view.on{display:block}
+.warn{border-left:4px solid var(--acc);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--mute);text-decoration:none;font-size:12.5px;min-height:52px;border-radius:12px}
+nav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+nav a.on{color:var(--acc);font-weight:600}
+</style>
+<nav>
+<a href="#frequence" data-v="frequence"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-6 4 12 3-9 2 3h6"/></svg>Fréquence</a>
+<a href="#therapie" data-v="therapie"><svg viewBox="0 0 24 24"><path d="M3 15v-3M7 18V8M11 16v-5M15 20V4M19 14v-3"/></svg>Thérapie</a>
+<a href="#ambiance" data-v="ambiance"><svg viewBox="0 0 24 24"><path d="M20 15a8 8 0 1 1-9-11 6 6 0 0 0 9 11z"/></svg>Ambiance</a>
+<a href="#journal" data-v="journal"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6M9 13h6M9 17h4"/></svg>Journal</a>
+</nav>
+
+<style>
+.dial{text-align:center;padding:18px 0 6px}.big{font-size:clamp(52px,16vw,84px);color:var(--acc);font-variant-numeric:tabular-nums}
+.fine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.fine button{padding:0 4px;font-size:15px}
+.saved{display:grid;grid-template-columns:1fr 1fr;gap:8px}.saved div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.saved b{display:block;font-family:Outfit;font-size:22px}
+.ed{margin-top:6px;min-height:36px;font-size:14px;background:transparent}
+.edf[hidden]{display:none}.edf{display:flex;gap:6px;align-items:center;margin-top:6px}.edf input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:16px}.edf button{padding:0 10px}
+</style>
+<section class="view" id="v-frequence"><div class="wrap">
+<h1>Trouver la fréquence de ton acouphène</h1>
+<button id="basic" style="width:100%;margin-top:14px">↺ Réglages de base pour le test</button>
+<p class="mute" style="margin:6px 0 0;text-align:center">1 000 Hz · oreille gauche · sifflement pur · volume bas</p>
+<div class="dial"><div class="big nw" id="fRead">4,00 kHz</div><div class="mute" id="fNote">Déplace le curseur jusqu'à entendre le même son</div></div>
+<input type="range" id="fSlide" min="0" max="1000" value="700" aria-label="Fréquence">
+<div class="fine">
+<button data-f="-st">− ½ ton</button><button data-f="-1">− 1 %</button><button data-f="+1">+ 1 %</button><button data-f="+st">+ ½ ton</button>
+</div>
+<div class="card">
+<label class="l">Oreille</label><div class="seg" id="earSeg"><button data-v="L">Gauche</button><button data-v="R">Droite</button><button data-v="both">Les deux</button></div>
+<label class="l">Type de son</label><div class="seg" id="toneSeg"><button data-v="sine">Sifflement pur</button><button data-v="band">Souffle étroit</button></div>
+<label class="l" for="vol1">Volume</label><input type="range" class="vol" data-k="F" id="vol1" min="0" max="100">
+<div class="row" style="margin-top:6px"><button class="pri" id="toneBtn" style="flex:1">▶ Écouter</button></div>
+</div>
+<div class="card">
+<h2>Vérifier l'octave</h2>
+<p class="mute">On confond souvent un son avec celui une octave plus haut ou plus bas. Compare avec ces deux-là avant d'enregistrer.</p>
+<div class="row"><button id="octDn" style="flex:1">Une octave plus bas</button><button id="octUp" style="flex:1">Une octave plus haut</button></div>
+</div>
+<div class="card">
+<h2>Enregistrer</h2>
+<div class="row" style="margin-bottom:10px"><button id="saveL" style="flex:1">Pour l'oreille gauche</button><button id="saveR" style="flex:1">Pour l'oreille droite</button></div>
+<div class="saved">
+<div><span class="mute">Gauche</span><b class="nw" id="svL">—</b><button class="ed" data-e="L">Modifier</button><form class="edf" data-e="L" hidden><input type="number" inputmode="decimal" step="0.01" min="0.2" max="14" aria-label="Fréquence gauche en kHz"><span class="mute">kHz</span><button>OK</button></form></div>
+<div><span class="mute">Droite</span><b class="nw" id="svR">—</b><button class="ed" data-e="R">Modifier</button><form class="edf" data-e="R" hidden><input type="number" inputmode="decimal" step="0.01" min="0.2" max="14" aria-label="Fréquence droite en kHz"><span class="mute">kHz</span><button>OK</button></form></div>
+</div>
+</div>
+<p class="warn">Commence toujours le volume au plus bas, et monte jusqu'à entendre à peine le son. Si l'acouphène est d'un seul côté, bat au rythme du cœur ou est apparu brusquement, consulte un ORL.</p>
+</div></section>
+
+<section class="view" id="v-therapie"><div class="wrap">
+<a class="remind" href="#journal" hidden>Pense à noter ta journée dans le journal</a>
+<h1>Bruit avec un creux</h1>
+<p class="mute" id="thSub">Un bruit avec un creux : on y retire les sons proches de ton acouphène. À écouter 1 à 2 h par jour, à volume confortable.</p>
+<div class="fig" id="specFig"><svg id="spec" role="img" aria-label="Spectre du son avec le creux"></svg></div>
+<div class="card">
+<label class="l">Source</label><div class="seg" id="srcSeg"><button data-v="pink">Bruit rose</button><button data-v="white">Bruit blanc</button><button data-v="music">Ma musique</button></div>
+<div id="musicBox" hidden><label class="l" for="musicFile">Choisis un morceau sur ton téléphone</label><input type="file" id="musicFile" accept="audio/*"><p class="mute" id="musicName"></p></div>
+<label class="l">Largeur du creux</label><div class="seg" id="wSeg"><button data-v="0.5">½ octave</button><button data-v="1">1 octave</button></div>
+<label class="l" for="vol2">Volume</label><input type="range" class="vol" data-k="T" id="vol2" min="0" max="100">
+<button class="pri" id="thBtn" style="width:100%;margin-top:6px">▶ Lancer la séance</button>
+<p class="mute" id="thTime" style="margin:8px 0 0;text-align:center"></p>
+<div class="goal"><div class="row" style="justify-content:space-between"><b>Aujourd'hui</b><span class="nw" id="goalTxt"></span></div><div class="bar"><i id="goalBar"></i></div><p class="mute" id="goalMsg" style="margin:6px 0 0"></p></div>
+</div>
+<p class="mute">Les études sur la thérapie par son avec un creux (« notched sound ») donnent des résultats encourageants mais pas toujours cohérents. Le bénéfice, quand il existe, se voit au bout de plusieurs semaines de pratique régulière. Le journal t'aide à vérifier si ça marche pour toi.</p>
+</div></section>
+
+<style>
+.amb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.amb button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14.5px}
+.amb button svg{width:30px;height:30px;fill:none;stroke:var(--sup);stroke-width:1.8;stroke-linecap:round}
+.amb button[aria-pressed=true]{border:2px solid var(--acc);background:var(--bg);font-weight:600}
+.count{font-family:Outfit;font-size:44px;text-align:center;color:var(--sup);font-variant-numeric:tabular-nums}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.sw input{width:24px;height:24px;accent-color:var(--acc)}
+</style>
+<section class="view" id="v-ambiance"><div class="wrap">
+<h1>Sons pour se poser et dormir</h1>
+<p class="mute">Un fond sonore doux rend l'acouphène moins présent. Règle-le juste en dessous du sifflement, sans le couvrir complètement.</p>
+<div class="amb" id="ambGrid"></div>
+<div class="card">
+<label class="l">Minuteur</label><div class="seg" id="tmSeg"><button data-v="0">Non</button><button data-v="15">15 min</button><button data-v="30">30</button><button data-v="60">60</button><button data-v="90">90</button></div>
+<div class="sw"><label for="ambNotch">Faire aussi un creux dans ce son sur ma fréquence</label><input type="checkbox" id="ambNotch"></div>
+<label class="l" for="vol3">Volume</label><input type="range" class="vol" data-k="A" id="vol3" min="0" max="100">
+<button class="pri" id="ambBtn" style="width:100%;margin-top:6px">▶ Lancer</button>
+<div class="count" id="ambCount" hidden></div>
+</div>
+<p class="mute">Le téléphone peut couper le son quand l'écran se verrouille, surtout sur iPhone. Laisse l'écran allumé, luminosité au minimum, ou retourne le téléphone sur la table de nuit.</p>
+</div></section>
+
+<style>
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;align-items:center;gap:8px}.sl output{font-family:Outfit;font-size:20px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border-radius:22px;font-size:15px}.chips button[aria-pressed=true]{background:var(--sup);border-color:var(--sup);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.stats div{background:var(--card);border-radius:14px;padding:10px}
+.stats b{display:block;font-family:Outfit;font-size:26px}.stats span{font-size:13px;color:var(--mute)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.list{list-style:none;padding:0;margin:0}.list li{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.list .n{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+</style>
+<section class="view" id="v-journal"><div class="wrap">
+<h1>Mon journal</h1>
+<div class="stats" id="stats"></div>
+<div class="fig" style="min-height:190px"><svg id="chart" role="img" aria-label="Évolution sur 30 jours"></svg></div>
+<div class="key"><span><i style="background:var(--acc)"></i>Intensité</span><span><i style="background:var(--sup)"></i>Gêne</span><span><i style="background:var(--line)"></i>Minutes de son</span></div>
+<form class="card" id="jForm">
+<label class="l" for="jDate">Jour</label><input type="date" id="jDate">
+<div id="sliders"></div>
+<label class="l">Ce jour-là</label><div class="chips" id="tags"></div>
+<label class="l" for="jNote">Note</label><textarea id="jNote" rows="2" placeholder="Ce qui t'a marqué aujourd'hui"></textarea>
+<div class="row" style="margin-top:10px"><button class="pri" type="submit" style="flex:1">Enregistrer la journée</button><button type="button" id="jDel" hidden>Supprimer</button></div>
+</form>
+<h2>Derniers jours</h2>
+<ul class="list" id="jList"></ul>
+<p class="mute" id="sync"></p>
+<div class="row"><button type="button" id="exp" style="flex:1">Exporter une sauvegarde</button><label for="imp" class="impl" style="flex:1">Restaurer une sauvegarde</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
+</div></section>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FMIN=200,FMAX=14000,LS='acouphene-v1';
+const S={freqL:3300,freqR:6400,cur:3300,ear:'L',tone:'sine',src:'pink',width:1,vol:10,amb:'rain',ambNotch:false,timer:30};
+let J={};
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c){Object.assign(S,c.S||{});J=c.J||{}}}catch(e){}
+if(!S.vols)S.vols={F:Math.min(S.vol,15),T:20,A:20};
+const KM={tone:'F',th:'T',amb:'A'};
+const cache=()=>{try{localStorage.setItem(LS,JSON.stringify({S,J}))}catch(e){}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2200)};
+const fmt=f=>f>=1000?(f/1000).toFixed(2).replace('.',',')+' kHz':Math.round(f)+' Hz';
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const f2v=f=>1000*Math.log(f/FMIN)/Math.log(FMAX/FMIN),v2f=v=>FMIN*Math.pow(FMAX/FMIN,v/1000);
+const tFreqs=()=>{const a=[S.freqL,S.freqR].filter(Boolean);if(a.length===2&&Math.abs(a[0]/a[1]-1)<.05)a.pop();return a};
+
+/* ---------- stockage : sur ce téléphone ---------- */
+let sT;
+function saveS(){clearTimeout(sT);sT=setTimeout(cache,300)}
+async function saveJ(d){cache()}
+async function delJ(d){delete J[d];cache()}
+$('#sync').textContent='Tes réglages et ton journal sont gardés sur ce téléphone. Exporte-les de temps en temps pour en garder une copie.';
+$('#exp').addEventListener('click',()=>{const b=new Blob([JSON.stringify({app:'acouphene',version:1,exporte:new Date().toISOString(),S,J},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='acouphene-sauvegarde-'+day()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Sauvegarde créée')});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='acouphene')throw 0;
+  Object.assign(S,o.S||{});J={...J,...(o.J||{})};cache();renderAll();loadForm();toast('Sauvegarde restaurée')}catch(_){toast('Ce fichier n’est pas une sauvegarde de l’appli')}e.target.value=''});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- moteur audio ---------- */
+let AC,master;
+function ac(){
+  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=10;master=AC.createGain();master.connect(comp);comp.connect(AC.destination);setVol()}
+  if(AC.state==='suspended')AC.resume();return AC}
+function setVol(k){if(!master)return;k=k||(cur&&KM[cur.kind]);if(!k||(cur&&KM[cur.kind]!==k))return;master.gain.setTargetAtTime(Math.pow(S.vols[k]/100,2)*.45,AC.currentTime,.05)}
+const bufs={},XF=4096;
+function noise(type){
+  if(bufs[type])return bufs[type];
+  const sr=AC.sampleRate,n=sr*8,b=AC.createBuffer(2,n,sr);
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,br=0;
+    for(let i=0;i<n;i++){const w=Math.random()*2-1;
+      if(type==='white')d[i]=w*.35;
+      else if(type==='pink'){b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.1;b6=w*.115926}
+      else{br=(br+.02*w)/1.02;d[i]=br*3}}
+    for(let i=0;i<XF;i++){const k=i/XF;d[n-XF+i]=d[n-XF+i]*(1-k)+d[i]*k}}
+  return bufs[type]=b}
+function loopSrc(type){const s=AC.createBufferSource();s.buffer=noise(type);s.loop=true;s.loopStart=XF/AC.sampleRate;s.loopEnd=s.buffer.duration;return s}
+function filt(type,f,q,g){const x=AC.createBiquadFilter();x.type=type;x.frequency.value=f;if(q!=null)x.Q.value=q;if(g!=null)x.gain.value=g;return x}
+function notch(input,f,w){const out=AC.createGain(),lo=f/Math.pow(2,w/2),hi=f*Math.pow(2,w/2);let a=input,b=input;
+  for(let i=0;i<4;i++){const x=filt('lowpass',lo,.707);a.connect(x);a=x;const y=filt('highpass',hi,.707);b.connect(y);b=y}
+  a.connect(out);b.connect(out);return out}
+/* encoche séparée par oreille : gauche sur sa fréquence, droite sur la sienne */
+function notchAll(node,w){
+  const fL=S.freqL||S.freqR,fR=S.freqR||S.freqL;if(!fL)return node;
+  const st=AC.createGain();st.channelCount=2;st.channelCountMode='explicit';st.channelInterpretation='speakers';node.connect(st);
+  const sp=AC.createChannelSplitter(2),mg=AC.createChannelMerger(2);st.connect(sp);
+  const ear=(i,f)=>{const g=AC.createGain();g.channelCount=1;g.channelCountMode='explicit';sp.connect(g,i);notch(g,f,w).connect(mg,0,i)};
+  ear(0,fL);ear(1,fR);return mg}
+
+/* une seule source à la fois : séance, ambiance ou son de test */
+let cur=null;
+function stopCur(fade=.15){if(!cur)return;const c=cur;cur=null;clearTimeout(c.tm);clearInterval(c.iv);
+  c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,fade);
+  setTimeout(()=>{try{c.srcs.forEach(s=>s.stop?s.stop():s.pause())}catch(e){}c.g.disconnect()},fade*6000);
+  if(c.log)commit(c,true);
+  c.done&&c.done()}
+function commit(c,end){const m=end?Math.round((Date.now()-c.t0)/60000):Math.floor((Date.now()-c.t0)/60000);if(m<1)return;c.t0+=m*60000;const d=day(),e={...(J[d]||{})};e.minutes=(e.minutes||0)+m;J[d]=e;saveJ(d);renderJournal();paintGoal()}
+function start(node,srcs,o){if(master)master.gain.setValueAtTime(Math.pow(S.vols[KM[o.kind]]/100,2)*.45,AC.currentTime);const g=AC.createGain();g.gain.value=0;g.gain.setTargetAtTime(o.level||1,AC.currentTime,o.attack||.4);node.connect(g);g.connect(master);
+  srcs.forEach(s=>s.start?s.start(0,s.loopStart||0):s.play());cur={g,srcs,t0:Date.now(),...o};return cur}
+
+/* ---------- fréquence ---------- */
+function seg(id,key,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;saveS();paintSeg();cb&&cb()})}
+function paintSeg(){[['#earSeg','ear'],['#toneSeg','tone'],['#srcSeg','src'],['#wSeg','width'],['#tmSeg','timer']].forEach(([id,k])=>$$(id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[k]))))}
+function setFreq(f){S.cur=Math.min(FMAX,Math.max(FMIN,f));$('#fRead').textContent=fmt(S.cur);$('#fSlide').value=f2v(S.cur);
+  if(cur&&cur.kind==='tone')cur.setF(S.cur);saveS()}
+function playTone(){
+  if(cur&&cur.kind==='tone'){stopCur();return}
+  ac();stopCur();const pan=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();if(pan.pan)pan.pan.value=S.ear==='L'?-1:S.ear==='R'?1:0;
+  let src,setF;
+  if(S.tone==='sine'){src=AC.createOscillator();src.frequency.value=S.cur;src.connect(pan);setF=f=>src.frequency.setTargetAtTime(f,AC.currentTime,.03)}
+  else{src=loopSrc('white');const bp=filt('bandpass',S.cur,9),bp2=filt('bandpass',S.cur,9);src.connect(bp);bp.connect(bp2);bp2.connect(pan);setF=f=>{bp.frequency.setTargetAtTime(f,AC.currentTime,.03);bp2.frequency.setTargetAtTime(f,AC.currentTime,.03)}}
+  start(pan,[src],{kind:'tone',level:S.tone==='sine'?.25:2.2,attack:.08,setF,done:()=>$('#toneBtn').textContent='▶ Écouter'});
+  $('#toneBtn').textContent='■ Arrêter'}
+$('#fSlide').addEventListener('input',e=>setFreq(v2f(+e.target.value)));
+$$('.fine button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.f,st=Math.pow(2,1/12);setFreq(S.cur*(k==='+st'?st:k==='-st'?1/st:k==='+1'?1.01:.99))}));
+$('#octDn').addEventListener('click',()=>{setFreq(S.cur/2);toast('Fréquence divisée par deux')});
+$('#octUp').addEventListener('click',()=>{setFreq(S.cur*2);toast('Fréquence doublée')});
+$('#toneBtn').addEventListener('click',playTone);
+$('#basic').addEventListener('click',()=>{if(cur&&cur.kind==='tone')stopCur();Object.assign(S,{cur:1000,ear:'L',tone:'sine'});S.vols.F=10;
+  paintVol();setVol();paintSeg();renderFreq();saveS();toast('Réglages de base remis — tes fréquences enregistrées sont gardées')});
+seg('#earSeg','ear',()=>{if(cur&&cur.kind==='tone'){stopCur();playTone()}});
+seg('#toneSeg','tone',()=>{if(cur&&cur.kind==='tone'){stopCur();playTone()}});
+$('#saveL').addEventListener('click',()=>{S.freqL=Math.round(S.cur);saveS();renderFreq();drawSpec();toast('Oreille gauche : '+fmt(S.freqL))});
+$('#saveR').addEventListener('click',()=>{S.freqR=Math.round(S.cur);saveS();renderFreq();drawSpec();toast('Oreille droite : '+fmt(S.freqR))});
+$$('.ed').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.e,f=$(`.edf[data-e="${k}"]`),v=S['freq'+k]||S.cur;
+  b.hidden=true;f.hidden=false;f.querySelector('input').value=(v/1000).toFixed(2);f.querySelector('input').focus()}));
+$$('.edf').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const k=f.dataset.e,v=parseFloat(String(f.querySelector('input').value).replace(',','.'));
+  if(!(v>=.2&&v<=14)){toast('Entre une valeur entre 0,2 et 14 kHz');return}
+  S['freq'+k]=Math.round(v*1000);saveS();f.hidden=true;$(`.ed[data-e="${k}"]`).hidden=false;renderFreq();drawSpec();toast((k==='L'?'Gauche':'Droite')+' : '+fmt(S['freq'+k]))}));
+function renderFreq(){$('#svL').textContent=S.freqL?fmt(S.freqL):'—';$('#svR').textContent=S.freqR?fmt(S.freqR):'—';$('#fRead').textContent=fmt(S.cur);$('#fSlide').value=f2v(S.cur)}
+
+/* ---------- volume partagé ---------- */
+$$('.vol').forEach(v=>{
+  const sc=document.createElement('div');sc.className='scale';sc.setAttribute('aria-hidden','true');
+  sc.innerHTML=Array.from({length:11},(_,i)=>`<i class="${i%5?'':'m'}" style="left:${i*10}%"></i>`).join('')+[0,25,50,75,100].map(n=>`<span style="left:${n}%">${n}</span>`).join('');
+  v.after(sc);const l=document.querySelector(`label[for="${v.id}"]`);if(l)l.insertAdjacentHTML('beforeend','<span class="vv"></span>');
+  v.addEventListener('input',()=>{S.vols={...S.vols,[v.dataset.k]:+v.value};paintVol();setVol(v.dataset.k);saveS()})});
+function paintVol(){$$('.vol').forEach(o=>{o.value=S.vols[o.dataset.k];const l=$(`label[for="${o.id}"] .vv`);if(l)l.textContent=o.value+' / 100'})}
+
+/* ---------- spectre ---------- */
+const spec=$('#spec');
+function drawSpec(){
+  const W=spec.clientWidth,H=spec.clientHeight;if(!W)return;const p=28,lx=f=>p/2+(W-p)*Math.log(f/125)/Math.log(128);
+  const w=S.width,fL=S.freqL||S.freqR,fR=S.freqR||S.freqL,same=fL&&Math.abs(fL/fR-1)<.02;
+  const path=(c,off)=>{let d='';for(let i=0;i<=200;i++){const f=125*Math.pow(128,i/200),o=c?Math.abs(Math.log2(f/c)):9,l=o<w/2?1:Math.max(0,1-(o-w/2)*5);d+=(i?'L':'M')+lx(f).toFixed(1)+' '+(H*.3+off+l*H*.44+Math.sin(i*1.7)*2).toFixed(1)}return d};
+  const ticks=[250,500,1000,2000,4000,8000].filter(f=>W>420||f%1000===0||f===500).map(f=>`<text x="${lx(f)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${f>=1000?f/1000+'k':f}</text>`).join('');
+  const ears=same?[[fL,'var(--sup)','',0,'G + D']]:[[fL,'var(--sup)','',0,'G'],[fR,'var(--acc)','6 5',4,'D']];
+  const curves=ears.map(([f,c,da,off])=>`<path d="${path(f,off)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="${da}"/>`).join('');
+  const marks=fL?ears.map(([f,c,,,n],i)=>`<text x="${Math.min(W-40,Math.max(40,lx(f)))}" y="${H*.14+i*17}" text-anchor="middle" font-size="13" font-weight="600" fill="${c}">${n} ${esc(fmt(f))}</text>`).join(''):`<text x="${W/2}" y="${H*.16}" text-anchor="middle" font-size="14" fill="var(--mute)">Aucune fréquence enregistrée : son sans creux</text>`;
+  spec.innerHTML=`<path d="${path(fL,0)} L${lx(16000)} ${H-22} L${lx(125)} ${H-22}Z" fill="var(--sup)" opacity=".12"/>${curves}${marks}${ticks}`}
+const ro=new ResizeObserver(()=>{drawSpec();drawChart()});ro.observe(spec);
+
+/* ---------- thérapie ---------- */
+const aud=new Audio();let mediaNode=null;
+seg('#srcSeg','src',()=>{$('#musicBox').hidden=S.src!=='music';if(cur&&cur.kind==='th'){stopCur();playTh()}});
+seg('#wSeg','width',()=>{drawSpec();if(cur&&cur.kind==='th'){stopCur();playTh()}});
+$('#musicFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(aud.src)URL.revokeObjectURL(aud.src);aud.src=URL.createObjectURL(f);aud.loop=true;$('#musicName').textContent=f.name});
+function playTh(){
+  if(cur&&cur.kind==='th'){stopCur(.6);return}
+  ac();stopCur();let src;
+  if(S.src==='music'){if(!aud.src){toast('Choisis d’abord un morceau');return}if(!mediaNode)mediaNode=AC.createMediaElementSource(aud);src=aud;var input=AC.createGain();mediaNode.disconnect();mediaNode.connect(input)}
+  else{src=loopSrc(S.src);var input=src}
+  if(!tFreqs().length)toast('Pas de fréquence enregistrée : le son n’a pas de creux');
+  const c=start(notchAll(input,S.width),[src],{kind:'th',log:true,level:S.src==='music'?1:.9,done:()=>{$('#thBtn').textContent='▶ Lancer la séance';$('#thTime').textContent=''}});
+  const t1=Date.now();c.iv=setInterval(()=>{const s=Math.floor((Date.now()-t1)/1000);$('#thTime').textContent='Séance en cours : '+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';if(Date.now()-c.t0>=300000)commit(c);paintGoal()},1000);
+  $('#thBtn').textContent='■ Arrêter la séance'}
+$('#thBtn').addEventListener('click',playTh);
+
+/* ---------- ambiances ---------- */
+const AMB=[
+ ['rain','Pluie','M7 4v3M12 3v3M17 4v3M5 11l-1 3M10 11l-1 3M15 11l-1 3M20 11l-1 3M7 17l-1 3M12 17l-1 3M17 17l-1 3'],
+ ['waves','Vagues','M2 9c3-3 5 3 8 0s5 3 8 0 3-1 4 0M2 15c3-3 5 3 8 0s5 3 8 0 3-1 4 0'],
+ ['stream','Ruisseau','M3 7c4 0 4 3 9 3s5-3 9-3M3 13c4 0 4 3 9 3s5-3 9-3M6 19h12'],
+ ['fan','Ventilateur','M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 10c0-4 3-6 5-4M14 12c4 0 6 3 4 5M10 12c-4 0-6-3-4-5M12 14c0 4-3 6-5 4'],
+ ['pink','Bruit rose','M3 12h2M7 8v8M11 6v12M15 9v6M19 11v2'],
+ ['brown','Bruit brun','M3 12h2M7 10v4M11 7v10M15 10v4M19 11v2']];
+$('#ambGrid').innerHTML=AMB.map(([k,n,p])=>`<button data-v="${k}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${n}</button>`).join('');
+$('#ambGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.amb=b.dataset.v;saveS();paintAmb();if(cur&&cur.kind==='amb'){stopCur(.3);playAmb()}});
+function paintAmb(){$$('#ambGrid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.amb));$('#ambNotch').checked=S.ambNotch}
+seg('#tmSeg','timer');
+$('#ambNotch').addEventListener('change',e=>{S.ambNotch=e.target.checked;saveS();if(cur&&cur.kind==='amb'){stopCur(.3);playAmb()}});
+function playAmb(){
+  if(cur&&cur.kind==='amb'){stopCur(.8);return}
+  ac();stopCur();const t=AC.currentTime,srcs=[];let out=AC.createGain();
+  const add=(type,chain,lv)=>{const s=loopSrc(type),g=AC.createGain();g.gain.value=lv;let n=s;chain.forEach(x=>{n.connect(x);n=x});n.connect(g);g.connect(out);srcs.push(s);return g};
+  const lfo=(g,hz,depth)=>{const o=AC.createOscillator(),d=AC.createGain();o.frequency.value=hz;d.gain.value=depth;o.connect(d);d.connect(g.gain);srcs.push(o)};
+  if(S.amb==='rain'){add('pink',[filt('highpass',350,.7),filt('peaking',3500,1,5)],1);lfo(add('white',[filt('bandpass',6000,.6)],.12),3.3,.06)}
+  else if(S.amb==='waves'){const g=add('brown',[filt('lowpass',900,.7)],.75);lfo(g,.09,.55);const h=add('pink',[filt('bandpass',2200,.5)],.18);lfo(h,.09,.16)}
+  else if(S.amb==='stream'){const g=add('white',[filt('bandpass',1600,.6),filt('lowpass',5000,.7)],.55);lfo(g,.7,.12);add('brown',[],.25)}
+  else if(S.amb==='fan')add('brown',[filt('lowpass',700,.7),filt('peaking',180,2,4)],1.1);
+  else add(S.amb,[],1);
+  const node=S.ambNotch?notchAll(out,S.width):out;
+  const c=start(node,srcs,{kind:'amb',log:false,attack:1.2,done:()=>{$('#ambBtn').textContent='▶ Lancer';$('#ambCount').hidden=true}});
+  if(S.timer){const end=Date.now()+S.timer*60000;$('#ambCount').hidden=false;
+    const tick=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('#ambCount').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();
+    c.iv=setInterval(tick,1000);c.tm=setTimeout(()=>{if(cur===c)stopCur(6)},S.timer*60000)}
+  $('#ambBtn').textContent='■ Arrêter'}
+$('#ambBtn').addEventListener('click',playAmb);
+
+/* ---------- journal ---------- */
+const SL=[['int','Intensité'],['gene','Gêne'],['sommeil','Sommeil'],['stress','Stress']];
+const TAGS=['Café','Alcool','Bruit fort','Mauvaise nuit','Stress','Sport','Écrans tard','Mal de tête'];
+$('#sliders').innerHTML=SL.map(([k,n])=>`<div class="sl"><label for="s-${k}">${n}</label><input type="range" id="s-${k}" min="0" max="10" value="5"><output id="o-${k}">5</output></div>`).join('')+'<p class="mute" style="margin:4px 0 0">0 = rien du tout · 10 = le pire possible (pour le sommeil : 10 = excellente nuit)</p>';
+SL.forEach(([k])=>$('#s-'+k).addEventListener('input',e=>$('#o-'+k).textContent=e.target.value));
+$('#tags').innerHTML=TAGS.map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('');
+$('#tags').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+function loadForm(){const d=$('#jDate').value,e=J[d]||{};
+  SL.forEach(([k])=>{const v=e[k]??5;$('#s-'+k).value=v;$('#o-'+k).textContent=v});
+  $$('#tags button').forEach(b=>b.setAttribute('aria-pressed',(e.tags||[]).includes(b.textContent)));
+  $('#jNote').value=e.note||'';$('#jDel').hidden=!J[d]}
+$('#jDate').addEventListener('change',loadForm);
+$('#jForm').addEventListener('submit',e=>{e.preventDefault();const d=$('#jDate').value;if(!d)return;const o={...(J[d]||{})};
+  SL.forEach(([k])=>o[k]=+$('#s-'+k).value);o.tags=$$('#tags button[aria-pressed=true]').map(b=>b.textContent);o.note=$('#jNote').value.trim().slice(0,2000);o.saved=Date.now();
+  J[d]=o;saveJ(d);renderJournal();loadForm();paintGoal();toast('Journée enregistrée')});
+$('#jDel').addEventListener('click',()=>{const d=$('#jDate').value;if($('#jDel').dataset.c!=='1'){$('#jDel').dataset.c='1';$('#jDel').textContent='Confirmer ?';setTimeout(()=>{$('#jDel').dataset.c='';$('#jDel').textContent='Supprimer'},3000);return}
+  delJ(d);$('#jDel').dataset.c='';$('#jDel').textContent='Supprimer';renderJournal();loadForm();toast('Journée supprimée')});
+$('#jList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#jDate').value=b.dataset.d;loadForm();$('#jForm').scrollIntoView({behavior:'smooth'})});
+const lastDays=n=>{const a=[],t=new Date();for(let i=n-1;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i);a.push(day(d))}return a};
+const avg=(ds,k)=>{const v=ds.map(d=>J[d]&&J[d][k]).filter(x=>typeof x==='number');return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+function renderJournal(){
+  const d14=lastDays(14),a=avg(d14.slice(7),'int'),b=avg(d14.slice(0,7),'int'),m=d14.slice(7).reduce((s,d)=>s+((J[d]||{}).minutes||0),0);
+  const f1=x=>x==null?'—':x.toFixed(1).replace('.',',');
+  const diff=a!=null&&b!=null?(a-b>0?'+':'')+f1(a-b)+' vs sem. préc.':'sur 7 jours';
+  $('#stats').innerHTML=`<div><b>${f1(a)}</b><span>Intensité moy. · ${diff}</span></div><div><b>${f1(avg(d14.slice(7),'gene'))}</b><span>Gêne moy. sur 7 jours</span></div><div><b class="nw">${m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'}</b><span>de son cette semaine</span></div>`;
+  const ks=Object.keys(J).sort().reverse().slice(0,20);
+  $('#jList').innerHTML=ks.length?ks.map(d=>{const e=J[d],dt=new Date(d+'T12:00');const lab=dt.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+    const bits=[e.int!=null?'Intensité '+e.int:'',e.gene!=null?'gêne '+e.gene:'',e.minutes?e.minutes+' min de son':'',...(e.tags||[])].filter(Boolean).join(' · ');
+    return `<li><div><b>${esc(lab)}</b><div class="n">${esc(bits)}${e.note?'<br>'+esc(e.note):''}</div></div><button data-d="${esc(d)}">Modifier</button></li>`}).join(''):'<li class="mute">Rien encore. Note ta première journée ci-dessus : 30 secondes chaque soir suffisent.</li>';
+  drawChart()}
+const ch=$('#chart');
+function drawChart(){
+  const W=ch.clientWidth,H=ch.clientHeight;if(!W)return;const ds=lastDays(30),p=24,bw=(W-p)/30,y=v=>H-22-(v/10)*(H-36);
+  const mx=Math.max(60,...ds.map(d=>(J[d]||{}).minutes||0));
+  const bars=ds.map((d,i)=>{const m=(J[d]||{}).minutes||0;return m?`<rect x="${p+i*bw+1}" y="${H-22-(m/mx)*(H-36)}" width="${Math.max(1,bw-2)}" height="${(m/mx)*(H-36)}" rx="2" fill="var(--line)"/>`:''}).join('');
+  const line=(k,c)=>{let s='',pts='';ds.forEach((d,i)=>{const v=(J[d]||{})[k];if(typeof v!=='number')return;const x=p+i*bw+bw/2;s+=(s?'L':'M')+x.toFixed(1)+' '+y(v).toFixed(1);pts+=`<circle cx="${x}" cy="${y(v)}" r="3" fill="${c}"/>`});return `<path d="${s}" fill="none" stroke="${c}" stroke-width="2.2"/>${pts}`};
+  const grid=[0,5,10].map(v=>`<line x1="${p}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`).join('');
+  const lab=[0,15,29].map(i=>{const dt=new Date(ds[i]+'T12:00');return `<text x="${p+i*bw+bw/2}" y="${H-5}" text-anchor="${i?i===29?'end':'middle':'start'}" font-size="12" fill="var(--mute)">${i===29?'aujourd’hui':dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</text>`}).join('');
+  ch.innerHTML=grid+bars+line('gene','var(--sup)')+line('int','var(--acc)')+lab}
+new ResizeObserver(drawChart).observe(ch);
+
+/* ---------- navigation ---------- */
+const VIEWS=['frequence','therapie','ambiance','journal'];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v=(S.freqL||S.freqR)?'therapie':'frequence';
+  VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  scrollTo(0,0);requestAnimationFrame(()=>{drawSpec();drawChart()})}
+addEventListener('hashchange',route);
+const GOAL=60;
+function paintGoal(){const d=day(),live=cur&&cur.kind==='th'?Math.floor((Date.now()-cur.t0)/60000):0,m=((J[d]||{}).minutes||0)+live;
+  $('#goalTxt').textContent=m+' min sur '+GOAL;$('#goalBar').style.width=Math.min(100,m/GOAL*100)+'%';
+  $('#goalMsg').textContent=m>=120?'Objectif largement atteint : inutile d’aller au-delà de 2 h.':m>=GOAL?'Objectif du jour atteint. Bravo !':'Il te reste '+(GOAL-m)+' min pour l’objectif d’1 h. Plusieurs petites séances comptent aussi.';
+  const need=new Date().getHours()>=18&&!(J[d]&&typeof J[d].int==='number');$$('.remind').forEach(e=>e.hidden=!need);const nj=$('nav a[data-v=journal]');if(nj)nj.classList.toggle('dot',need)}
+setInterval(paintGoal,60000);
+function renderAll(){paintSeg();paintAmb();renderFreq();paintVol();$('#musicBox').hidden=S.src!=='music';drawSpec();renderJournal();paintGoal()}
+$('#jDate').value=day();renderAll();loadForm();route();
+}
+</script>
+</body>
+</html>
