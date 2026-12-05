@@ -364,7 +364,7 @@ let AC,master,cur=null;
 function ac(){
   if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=10;master=AC.createGain();master.gain.value=0;master.connect(comp);comp.connect(AC.destination)}
   if(AC.state==='suspended')AC.resume();return AC}
-function setVol(k){if(!cur||KM[cur.kind]!==k)return;if(cur.el){const c=cur;clearTimeout(reT);reT=setTimeout(()=>{if(cur===c)loadBg(c)},500);return}if(!master)return;master.gain.setTargetAtTime(Math.pow(S.vols[k]/100,2)*.45,AC.currentTime,.05)}
+function setVol(k){if(!cur||KM[cur.kind]!==k)return;if(cur.el){const c=cur;clearTimeout(reT);reT=setTimeout(()=>{if(cur===c)loadBg(c)},600)}if(!master)return;master.gain.setTargetAtTime(Math.pow(S.vols[k]/100,2)*.45,AC.currentTime,.05)}
 const bufs={},XFt=.6;/* fondu de boucle : 0,6 s à puissance constante */
 function noise(type){
   if(bufs[type])return bufs[type];
@@ -389,8 +389,8 @@ function notchAll(node,w){
   const ear=(i,f)=>{const g=AC.createGain();g.channelCount=1;g.channelCountMode='explicit';sp.connect(g,i);notch(g,f,w).connect(mg,0,i)};
   ear(0,fL);ear(1,fR);return mg}
 function stopCur(fade=.15){if(!cur)return;const c=cur;cur=null;clearTimeout(c.tm);clearInterval(c.iv);clearTimeout(reT);
-  if(c.el){c.el.pause();try{navigator.mediaSession.playbackState='none'}catch(e){}}
-  else{c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,fade);
+  if(c.el){c.el.pause();c.el.muted=false;try{navigator.mediaSession.playbackState='none'}catch(e){}}
+  if(c.g){if(AC.state==='suspended')AC.resume().catch(()=>{});c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,fade);
   setTimeout(()=>{try{c.srcs.forEach(s=>s.stop?s.stop():s.pause())}catch(e){}c.g.disconnect()},fade*6000)}
   if(c.log)commit(c,true);c.done&&c.done()}
 function commit(c,end){const m=end?Math.round((Date.now()-c.t0)/60000):Math.floor((Date.now()-c.t0)/60000);if(m<1)return;c.t0+=m*60000;const d=day(),e={...(J[d]||{})};e.minutes=(e.minutes||0)+m;J[d]=e;saveJ(d);renderJournal();paintGoal()}
@@ -407,7 +407,7 @@ function wav(chs,sr){const n=chs[0].length,nc=chs.length,v=new DataView(new Arra
   return URL.createObjectURL(new Blob([v],{type:'audio/wav'}))}
 const SILENT=wav([new Float32Array(2205)],22050);
 async function renderLoop(build,k){
-  const sr=44100,N=sr*45,xf=sr,real=AC,off=new OfflineAudioContext(2,N+xf,sr);let r;
+  const sr=24000,N=sr*180,xf=sr,real=AC,off=new OfflineAudioContext(2,N+xf,sr);let r;
   AC=off;try{r=build()}finally{AC=real}
   const g=off.createGain(),comp=off.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=10;
   g.gain.value=Math.pow(S.vols[k]/100,2)*.45*(r.level||1);r.node.connect(g);g.connect(comp);comp.connect(off.destination);
@@ -418,13 +418,16 @@ let bgUrl=null;
 function playBg(kind,build,title,done,btn,stopLabel){
   BG.src=SILENT;BG.play().catch(()=>{});            /* débloque le lecteur pendant le toucher */
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  const c={kind,el:BG,t0:Date.now(),done,build,btn,stopLabel,title};cur=c;
-  $(btn).textContent=T('preparing');loadBg(c);return c}
+  /* au premier plan : son en direct, sans aucune coupure ; la boucle pré-calculée prend le relais quand l'appli passe en arrière-plan */
+  ac();const r=build(),c=start(r.node,r.srcs,{kind,level:r.level,el:BG,done,build,btn,stopLabel,title});
+  $(btn).textContent=stopLabel;loadBg(c);return c}
+document.addEventListener('visibilitychange',()=>{if(!cur||!cur.el||!cur.ready)return;
+  if(document.hidden){cur.el.muted=false;if(AC)AC.suspend().catch(()=>{})}
+  else if(AC)AC.resume().then(()=>{if(cur&&cur.el&&AC.state==='running')cur.el.muted=true}).catch(()=>{})});
 async function loadBg(c){
   let url;try{url=await renderLoop(c.build,KM[c.kind])}catch(e){if(cur===c){toast('⚠ '+e);stopCur()}return}
   if(cur!==c){URL.revokeObjectURL(url);return}
-  const old=bgUrl;bgUrl=url;BG.src=url;BG.loop=true;try{await BG.play()}catch(e){}if(old)URL.revokeObjectURL(old);
-  if(cur===c)$(c.btn).textContent=c.stopLabel;
+  const old=bgUrl;bgUrl=url;BG.muted=!document.hidden&&AC&&AC.state==='running';BG.src=url;BG.loop=true;try{await BG.play()}catch(e){}if(old)URL.revokeObjectURL(old);c.ready=true;
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:c.title,artist:T('app'),artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
     navigator.mediaSession.setActionHandler('pause',()=>stopCur());navigator.mediaSession.setActionHandler('stop',()=>stopCur());
     navigator.mediaSession.setActionHandler('play',()=>{if(!cur)(c.kind==='th'?playTh:playAmb)()})}catch(e){}}}
